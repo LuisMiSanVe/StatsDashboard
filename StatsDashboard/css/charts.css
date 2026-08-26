@@ -1,0 +1,21 @@
+/* Chart Box */
+
+.chart-box {
+  height: 260px;
+  position: relative;
+}
+
+.chart-box.tall {
+  height: 320px;
+}
+
+.chart-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.chart-panel-head h3 {
+  font-size: 1rem;
+}

@@ -1,0 +1,336 @@
+/* Total Downloads Card */
+
+.hero-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 26px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.hero-label {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin-bottom: 6px;
+}
+
+.hero-value {
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.hero-delta {
+  margin-top: 10px;
+  color: var(--green);
+  font-size: 0.9rem;
+}
+
+.stat-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.stat-label {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.stat-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+/* Platform Card */
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.platform-card {
+  padding: 18px 20px 14px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 3px solid var(--accent);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+.platform-card:hover {
+  transform: translateY(-5px) scale(1.015);
+  box-shadow: var(--shadow-hover);
+}
+
+.platform-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.platform-icon {
+  color: var(--accent, var(--text));
+  display: inline-flex;
+}
+
+.platform-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+  flex: 1;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 55%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.platform-card-value {
+  font-size: 1.7rem;
+  font-weight: 700;
+}
+
+.platform-card-trend {
+  font-size: 0.82rem;
+}
+
+.sparkline-wrap {
+  height: 46px;
+  margin: 2px 0;
+}
+
+.platform-card-foot {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.github-platform-body {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 0;
+}
+
+.github-platform-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.github-platform-note {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.github-platform-section {
+  display: grid;
+  gap: 4px;
+}
+
+.github-platform-label {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.github-platform-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.github-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.github-toggle input {
+  width: 16px;
+  height: 16px;
+}
+
+.github-toggle.is-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.github-toggle.is-disabled input {
+  cursor: not-allowed;
+}
+
+/* Top Proyects List */
+
+.list-reset {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ranked-row,
+.change-row {
+  display: grid;
+  align-items: center;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.ranked-row {
+  grid-template-columns: 28px 1fr auto;
+}
+
+.ranked-row:last-child,
+.change-row:last-child {
+  border-bottom: none;
+}
+
+.ranked-index {
+  color: var(--text-secondary);
+}
+
+.ranked-name {
+  font-weight: 500;
+}
+
+.change-row {
+  grid-template-columns: 22px 1fr auto auto;
+  gap: 10px;
+}
+
+.change-label {
+  color: var(--text-secondary);
+}
+
+.change-time {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+/* Period */
+
+.period-filter {
+  display: inline-flex;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.period-filter button {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+}
+
+.period-filter button.active {
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Details Panel */
+
+.detail-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.45);
+  display: flex;
+  justify-content: flex-end;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  z-index: 40;
+}
+
+.detail-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.detail-panel {
+  width: min(480px, 92vw);
+  height: 100%;
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+  padding: 24px;
+  overflow-y: auto;
+  transform: translateX(24px);
+  transition: transform 0.25s ease;
+}
+
+.detail-overlay.open .detail-panel {
+  transform: translateX(0);
+}
+
+.detail-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.detail-head .platform-icon {
+  color: var(--accent);
+}
+
+.detail-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.detail-stats > div {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.close-detail-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+}
