@@ -202,7 +202,6 @@ const Api = {
             Number(summary.releaseDownloads || 0) + Number(summary.packageDownloads || 0);
 
           ownerTotals.push(ownerReleasePackageTotal);
-          this.applyPlatformValue('github', source, ownerReleasePackageTotal);
           totalReleaseDownloads += Number(summary.releaseDownloads || 0);
           totalPackageDownloads += Number(summary.packageDownloads || 0);
           totalCloneTraffic += Number(summary.totalClones || 0);
