@@ -98,9 +98,39 @@ const Api = {
     return platformId;
   },
 
+  urlForSource(platformId, source) {
+    if (platformId === 'github' && source?.owner && source?.repo) {
+      return `https://github.com/${encodeURIComponent(source.owner)}/${encodeURIComponent(source.repo)}`;
+    }
+    if (platformId === 'nuget') {
+      const packageId = typeof source === 'string' ? source : source?.packageId || source?.package;
+      return packageId ? `https://www.nuget.org/packages/${encodeURIComponent(packageId)}` : null;
+    }
+    if (platformId === 'huggingface') {
+      const modelId = typeof source === 'string' ? source : source?.modelId || source?.model;
+      return modelId
+        ? `https://huggingface.co/${modelId.split('/').map(encodeURIComponent).join('/')}`
+        : null;
+    }
+    if (platformId === 'vsmarketplace' && source?.publisher && source?.extension) {
+      return `https://marketplace.visualstudio.com/items?itemName=${encodeURIComponent(`${source.publisher}.${source.extension}`)}`;
+    }
+    if (platformId === 'itch') return 'https://itch.io/my-games';
+    return null;
+  },
+
   buildProjectsFromSources() {
     const projects = [];
-    const addProject = (platformId, source) => {};
+    const addProject = (platformId, source) => {
+      const name = this.displayNameForSource(platformId, source);
+      const id = `${platformId}-${name}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      projects.push({
+        id,
+        name,
+        url: this.urlForSource(platformId, source),
+        byPlatform: {},
+      });
+    };
 
     const { sources } = CONFIG;
     if (sources.enabled?.github) {
@@ -126,8 +156,10 @@ const Api = {
     const id = `${platformId}-${name}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     let project = STATE.projects.find((item) => item.id === id);
     if (!project) {
-      project = { id, name, byPlatform: {} };
+      project = { id, name, url: this.urlForSource(platformId, source), byPlatform: {} };
       STATE.projects.push(project);
+    } else if (!project.url) {
+      project.url = this.urlForSource(platformId, source);
     }
     project.byPlatform[platformId] = value || 0;
   },
@@ -171,6 +203,8 @@ const Api = {
   },
 
   async refreshAll() {
+    STATE.snapshotTotal = null;
+    STATE.projectPlatformFilter = [];
     const history = await this.loadHistory();
     STATE.history = history;
     STATE.projects = this.buildProjectsFromSources();
@@ -206,7 +240,9 @@ const Api = {
           totalPackageDownloads += Number(summary.packageDownloads || 0);
           totalCloneTraffic += Number(summary.totalClones || 0);
           if (Array.isArray(summary.repos)) {
-            ownerRepoSummaries.push(...summary.repos);
+            ownerRepoSummaries.push(
+              ...summary.repos.map((repo) => ({ ...repo, owner: source.owner }))
+            );
           }
         }
 
@@ -238,6 +274,9 @@ const Api = {
             const repoEntry = {
               id: projectId,
               name: String(repo.name || ''),
+              url: repo.owner
+                ? `https://github.com/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.name)}`
+                : null,
               byPlatform: { github: releasePackageTotal },
               github: {
                 clones: Number(repo.totalClones || 0),
@@ -247,6 +286,7 @@ const Api = {
             if (existing) {
               existing.byPlatform.github = releasePackageTotal;
               existing.github = repoEntry.github;
+              existing.url = repoEntry.url;
             } else {
               STATE.projects.push(repoEntry);
             }
@@ -321,6 +361,12 @@ const Api = {
       ),
       projects: Object.fromEntries(
         STATE.projects.map((p) => [p.id, { ...p.byPlatform }])
+      ),
+      projectUrls: Object.fromEntries(
+        STATE.projects.filter((p) => p.url).map((p) => [p.id, p.url])
+      ),
+      projectNames: Object.fromEntries(
+        STATE.projects.map((p) => [p.id, p.name])
       ),
     };
     const persistedHistory = await this.saveSnapshot(snapshot);

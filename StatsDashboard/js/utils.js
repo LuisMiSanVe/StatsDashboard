@@ -4,6 +4,16 @@ const Utils = {
   return new Intl.NumberFormat('es-ES').format(Math.round(n));
 },
 
+  escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>'"]/g, (character) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      "'": '&#39;',
+      '"': '&quot;',
+    })[character]);
+  },
+
   formatDelta(n) {
     const sign = n > 0 ? "+" : n < 0 ? "" : "±";
     return `${sign}${this.formatNumber(n)}`;

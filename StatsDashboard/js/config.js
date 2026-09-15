@@ -73,6 +73,7 @@ const STATE = {
   recentChanges: [],
   monthly: [],
   history: [],
+  projectPlatformFilter: [],
   weeklyDelta: 0,
   lastFullSync: null,
   isProvisional: false,

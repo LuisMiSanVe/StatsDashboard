@@ -72,7 +72,10 @@ const Charts = {
       datasets: [
         {
           data: entries.map((p) => p.total),
-          backgroundColor: entries.map((p) => p.color),
+          backgroundColor: entries.map((p) => {
+            const filter = STATE.projectPlatformFilter || [];
+            return filter.length && !filter.includes(p.id) ? `${p.color}55` : p.color;
+          }),
           borderRadius: 8,
           maxBarThickness: 46,
         },
@@ -82,6 +85,11 @@ const Charts = {
       responsive: true,
       maintainAspectRatio: false,
       plugins: { legend: { display: false } },
+      onClick: (event, elements) => {
+        if (elements.length && typeof window.toggleProjectPlatformFilter === 'function') {
+          window.toggleProjectPlatformFilter(entries[elements[0].index].id, entries.map((entry) => entry.id));
+        }
+      },
       scales: {
         x: { grid: { display: false }, ticks: { color: this._textColor() } },
         y: {
@@ -123,6 +131,11 @@ const Charts = {
         responsive: true,
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
+        onClick: (event, elements) => {
+          if (elements.length && typeof window.previewHistorySnapshot === 'function') {
+            window.previewHistorySnapshot(elements[0].index);
+          }
+        },
         scales: {
           x: { grid: { display: false }, ticks: { color: this._textColor() } },
           y: {

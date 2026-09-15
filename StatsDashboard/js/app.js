@@ -1,41 +1,85 @@
 let refreshTimer = null;
 
-async function showProvisionalData() {
-  STATE.platforms = {};
-  for (const id of Object.keys(CONFIG.platforms)) {
-    if (!CONFIG.sources.enabled?.[id]) continue;
-    STATE.platforms[id] = Api._emptyPlatform();
+window.toggleProjectPlatformFilter = (platformId, availablePlatforms) => {
+  const selected = new Set(STATE.projectPlatformFilter || []);
+  if (selected.has(platformId)) {
+    selected.delete(platformId);
+  } else {
+    selected.add(platformId);
   }
 
+  STATE.projectPlatformFilter =
+    selected.size === 0 || selected.size === availablePlatforms.length
+      ? []
+      : availablePlatforms.filter((id) => selected.has(id));
+  UI.renderTopProjects();
+  Charts.renderPlatformComparison(document.getElementById("chartPlatformComparison"), STATE.platforms);
+};
+
+function applyHistorySnapshot(history, snapshot) {
+  STATE.isProvisional = true;
+  STATE.projectPlatformFilter = [];
+  STATE.history = history;
+  STATE.platforms = {};
+  for (const id of Object.keys(snapshot.platforms || {})) {
+    const value = snapshot.platforms?.[id];
+    STATE.platforms[id] = {
+      ...Api._emptyPlatform(),
+      total: Number(value) || 0,
+      error: null,
+      lastSync: snapshot.timestamp,
+    };
+  }
+
+  STATE.projects = Api.buildProjectsFromSources();
+  for (const [id, byPlatform] of Object.entries(snapshot.projects || {})) {
+    const existing = STATE.projects.find((project) => project.id === id);
+    if (existing) {
+      existing.byPlatform = { ...byPlatform };
+      existing.name = snapshot.projectNames?.[id] || existing.name;
+      existing.url = existing.url || snapshot.projectUrls?.[id] || null;
+      continue;
+    }
+
+    STATE.projects.push({
+      id,
+      name: snapshot.projectNames?.[id] || id.replace(/^[^-]+-/, '').replace(/-/g, ' '),
+      url: snapshot.projectUrls?.[id] || null,
+      byPlatform: { ...byPlatform },
+    });
+  }
+
+  STATE.github = {
+    ...STATE.github,
+    includeCloneTrafficInTotal: false,
+    cloneTraffic: 0,
+    releaseDownloads: Number(snapshot.platforms?.github || 0),
+    packageDownloads: 0,
+  };
+  STATE.monthly = history.map((entry) => entry.totalDownloads || 0);
+  STATE.snapshotTotal = Number(snapshot.totalDownloads) || 0;
+  STATE.weeklyDelta = snapshot.totalDownloads - (history[history.indexOf(snapshot) - 1]?.totalDownloads || 0);
+  STATE.lastFullSync = snapshot.timestamp;
+}
+
+window.previewHistorySnapshot = (index) => {
+  const history = STATE.history || [];
+  const snapshot = history[index];
+  if (!snapshot) return;
+  applyHistorySnapshot(history, snapshot);
+  UI.renderAll();
+};
+
+async function showProvisionalData() {
   const history = await Api.loadHistory();
   const snapshot = history.length ? history[history.length - 1] : null;
   if (!snapshot) return;
 
-  STATE.isProvisional = true;
-  STATE.history = history;
-  STATE.monthly = history.map((entry) => entry.totalDownloads || 0);
-  STATE.lastFullSync = snapshot.timestamp;
-
-  for (const [id, value] of Object.entries(snapshot.platforms || {})) {
-    if (!STATE.platforms[id]) continue;
-    STATE.platforms[id] = {
-      ...STATE.platforms[id],
-      total: value,
-      error: null,
-      lastSync: snapshot.timestamp,
-    };
-    if (id === "github") {
-      STATE.github = {
-        ...STATE.github,
-        releaseDownloads: value,
-        packageDownloads: 0,
-        cloneTraffic: 0,
-      };
-    }
-  }
+  applyHistorySnapshot(history, snapshot);
 
   UI.renderSummary();
   UI.renderPlatformCards();
+  UI.renderTopProjects();
   Charts.renderPlatformComparison(document.getElementById("chartPlatformComparison"), STATE.platforms);
   Charts.renderMonthlyEvolution(document.getElementById("chartMonthlyEvolution"), STATE.history);
   UI.updateLastUpdated();

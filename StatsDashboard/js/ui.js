@@ -63,8 +63,8 @@ const UI = {
   renderSummary() {
   document.body.classList.toggle('is-provisional', !!STATE.isProvisional);
   const platforms = Object.values(STATE.platforms).filter((p) => !p.error && p.total != null);
-  let total = Utils.sum(platforms.map((p) => p.total));
-  if (STATE.github?.includeCloneTrafficInTotal) {
+  let total = STATE.snapshotTotal ?? Utils.sum(platforms.map((p) => p.total));
+  if (STATE.snapshotTotal == null && STATE.github?.includeCloneTrafficInTotal) {
     total += Number(STATE.github.cloneTraffic || 0);
   }
   const hasHistory = (STATE.history?.length || 0) > 1;
@@ -191,14 +191,28 @@ renderPlatformCards() {
   },
 
   renderTopProjects() {
+    const filter = STATE.projectPlatformFilter || [];
+    const allPlatforms = Object.entries(STATE.platforms)
+      .filter(([, platform]) => !platform.error && platform.total != null)
+      .map(([platformId]) => platformId);
+    const hasPlatformFilter = filter.length > 0 && filter.length < allPlatforms.length;
+    const projectValue = (project, platformId) => {
+      if (platformId === 'github' && project.github) {
+        return (project.github.clones || 0) + (project.github.releasePackage || 0);
+      }
+      return Number(project.byPlatform?.[platformId] || 0);
+    };
     const ranked = [...STATE.projects]
       .map((p) => {
         const isGithubRepo = p.github && typeof p.github.clones === 'number';
-        const rankTotal = isGithubRepo
-          ? (p.github.clones || 0) + (p.github.releasePackage || 0)
-          : Utils.totalForProject(p);
+        const rankTotal = hasPlatformFilter
+          ? filter.reduce((total, platformId) => total + projectValue(p, platformId), 0)
+          : isGithubRepo
+            ? (p.github.clones || 0) + (p.github.releasePackage || 0)
+            : Utils.totalForProject(p);
         return { ...p, isGithubRepo, rankTotal };
       })
+      .filter((p) => !hasPlatformFilter || p.rankTotal > 0)
       .sort((a, b) => b.rankTotal - a.rankTotal);
 
     this.els.topProjects.innerHTML = ranked
@@ -215,23 +229,23 @@ renderPlatformCards() {
             githubParts.push(`No downloads recorded`);
           }
         }
-        const breakdown = p.isGithubRepo
+          const breakdown = p.isGithubRepo
           ? `Github: ` + githubParts.join(' | ')
           : Object.entries(p.byPlatform)
-              .filter(([, value]) => value > 0)
+            .filter(([platformId, value]) => value > 0 && (!hasPlatformFilter || filter.includes(platformId)))
               .sort((a, b) => b[1] - a[1])
               .slice(0, 3)
               .map(([platformId, value]) => `${CONFIG.platforms[platformId]?.label || platformId}: ${Utils.formatNumber(value)}`)
               .join(' · ');
+        const displayName = p.name === "Itch.io" || p.name === "itch.io" ? "My Games" : p.name;
+        const projectName = p.url
+          ? `<a href="${Utils.escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${Utils.escapeHtml(displayName)}</a>`
+          : Utils.escapeHtml(displayName);
         return `
         <li class="ranked-row">
           <span class="ranked-index mono">${i + 1}</span>
           <div class="ranked-body">
-            <span class="ranked-name">${
-              p.name === "Itch.io" || p.name === "itch.io"
-                ? "My Games"
-                : p.name
-            }</span>
+            <span class="ranked-name">${projectName}</span>
             <span class="ranked-meta text-secondary">${breakdown || 'No downloads recorded'}</span>
           </div>
           <span class="ranked-value mono">
@@ -317,7 +331,7 @@ renderPlatformCards() {
       return;
     }
     this.els.lastUpdated.textContent = STATE.isProvisional
-      ? `Synchronizing… (showing data of ${Utils.formatTimestamp(STATE.lastFullSync)})`
+      ? `Showing snapshot: ${Utils.formatTimestamp(STATE.lastFullSync)}`
       : `Updated at ${Utils.formatTimestamp(STATE.lastFullSync)}`;
   },
 

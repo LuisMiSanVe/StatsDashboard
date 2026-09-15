@@ -6,7 +6,7 @@ const { readHistory, appendSnapshot } = require("./shared/statsStore");
 const { readConfig, writeConfig } = require("./shared/configStore");
 const { extractCloneStats } = require("./shared/github");
 
-const PORT = 8080;
+const PORT = 8081;
 const HISTORY_FILE = path.join(__dirname, "data", "history.json");
 const CONFIG_FILE = path.join(__dirname, "data", "config.json");
 
