@@ -63,3 +63,12 @@ As their name say, they save the configuration and download history respectively
 - プログラミング<ruby>言語<rt>げんご</rt></ruby> [JavaScript](https://developer.mozilla.org/docs/Web/JavaScript)
 - フレームワーク [Node.js](https://nodejs.org/)
 - おすすめのIDE [VS Code](https://code.visualstudio.com/)
+
+<details>
+  <summary>⚠ AI-generated content</summary>
+  This repository includes AI generated code, which has been entirely <b>checked and verified</b> with the goal of learning different technologies and how to use them.
+
+  The README files are hand-written after understanding and checking the AI generated code.
+
+  This note only applies to repositories with large quantity of AI generated content.
+</details>

@@ -63,3 +63,12 @@ Tal y como dice su nombre, guardan la configuración y el historial de descargas
 - Lenguaje de programación: [JavaScript](https://developer.mozilla.org/docs/Web/JavaScript)
 - Framework: [Node.js](https://nodejs.org/)
 - IDE Recomendado: [VS Code](https://code.visualstudio.com/)
+
+<details>
+  <summary>⚠ Contenido generado por IA</summary>
+  Este repositorio contiene código generado por IA, el cual es completamente <b>revisado y verificado</b> con la finalidad de aprender diferentes tecnologías y las formas de usarlas.
+
+  Los archivos README (LEEME) están escritos a mano despues de comprender y revisar el código generado por IA.
+
+  Esta nota solo aplica a aquellos repositorios con una gran cantidad de contenido generado por IA.
+</details>
