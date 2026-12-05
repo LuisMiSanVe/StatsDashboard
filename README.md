@@ -9,6 +9,9 @@
 
 Web Dashboard powered by `Node.js` that tracks the downloads of the software you've shared on different platforms, all in one Web interface.
 
+> [!NOTE]
+> Thanks to [Satori CI](https://satori.ci/) for their security analysis and providing the according [fixes](https://github.com/LuisMiSanVe/StatsDashboard/issues/6).
+
 ## 📝 Technology Explanation
 A `Node.js` server hosts your webpage and it syncronizes your download count asking the different platforms via `API` or `HTTP` requests, so in certain platforms you will need an **API Key** to authorize these requests.
 
@@ -62,6 +65,7 @@ As their name say, they save the configuration and download history respectively
 ## 💻 Technologies Used
 - Programming Language: [JavaScript](https://developer.mozilla.org/docs/Web/JavaScript)
 - Framework: [Node.js](https://nodejs.org/)
+- Other: [Satori CI](https://satori.ci/) (Testing)
 - Recommended IDE: [VS Code](https://code.visualstudio.com/)
 
 <details>

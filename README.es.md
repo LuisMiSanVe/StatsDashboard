@@ -9,6 +9,9 @@
 
 Panel de control Web de `Node.js` que rastrea las descargas del software que has compartido por diferentes plataformas, todo en la misma interfaz web.
 
+> [!NOTE]
+> Gracias a [Satori Ci](https://satori.ci/) por su análisis de seguridad y por proporcionar los [arreglos](https://github.com/LuisMiSanVe/StatsDashboard/issues/6) correspondientes.
+
 ## 📝 Explicación de Tecnología
 Un servidor `Node.js` publica tu página web y esta sincroniza tu cantidad de descargas preguntando a las diferentes plataformas con peticiones de `API` o `HTTP`, por lo que para algunas plataformas necesitas una **clave de API** para autorizar las peticiones.
 
