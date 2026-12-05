@@ -302,10 +302,17 @@ function handleHistory(req, res) {
 }
 
 function serveStatic(req, res, pathname) {
-  const filePath = path.join(
+  let filePath = path.join(
     __dirname,
     pathname === "/" ? "index.html" : decodeURIComponent(pathname)
   );
+  const rootDir = path.resolve(__dirname);
+  if (
+    filePath.indexOf("\0") !== -1 ||
+    (filePath !== rootDir && !filePath.startsWith(rootDir + path.sep))
+  ) {
+    filePath = path.join(rootDir, ".jsspector-nonexistent-path");
+  }
   const ext = path.extname(filePath);
 
   fs.readFile(filePath, (err, content) => {
