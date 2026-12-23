@@ -58,7 +58,7 @@ function applyHistorySnapshot(history, snapshot) {
   };
   STATE.monthly = history.map((entry) => entry.totalDownloads || 0);
   STATE.snapshotTotal = Number(snapshot.totalDownloads) || 0;
-  STATE.weeklyDelta = snapshot.totalDownloads - (history[history.indexOf(snapshot) - 1]?.totalDownloads || 0);
+  STATE.weeklyDelta = snapshot.totalDownloads - (history[history.indexOf(snapshot) - 1]?.totalDownloads ?? snapshot.totalDownloads);
   STATE.lastFullSync = snapshot.timestamp;
 }
 
@@ -69,6 +69,88 @@ window.previewHistorySnapshot = (index) => {
   applyHistorySnapshot(history, snapshot);
   UI.renderAll();
 };
+
+function recomputeTrends(history) {
+  const platforms = Object.entries(STATE.platforms);
+  const last = history[history.length - 1];
+  const lastIsCurrent = last && platforms.every(([id, p]) => (last.platforms?.[id] || 0) === (p.total || 0));
+  const previous = history[history.length - (lastIsCurrent ? 2 : 1)];
+
+  for (const [id, p] of platforms) {
+    const current = p.total || 0;
+    const before = previous?.platforms?.[id] || 0;
+    p.today = previous ? current - before : 0;
+    p.trendPct = before > 0 ? ((current - before) / before) * 100 : 0;
+  }
+  for (const project of STATE.projects) {
+    project.todayByPlatform = {};
+    for (const [id, value] of Object.entries(project.byPlatform)) {
+      project.todayByPlatform[id] = previous ? value - (previous.projects?.[project.id]?.[id] || 0) : 0;
+    }
+  }
+  STATE.weeklyDelta = previous
+    ? Utils.sum(platforms.map(([, p]) => p.total || 0)) - previous.totalDownloads
+    : 0;
+}
+
+async function deleteSnapshot(timestamp) {
+  const history = await Api.deleteSnapshot(timestamp);
+  STATE.history = history;
+  STATE.monthly = history.map((entry) => entry.totalDownloads || 0);
+
+  if (!STATE.isProvisional) {
+    recomputeTrends(history);
+  } else if (history.length) {
+    const viewed = history.find((entry) => entry.timestamp === STATE.lastFullSync);
+    applyHistorySnapshot(history, viewed || history[history.length - 1]);
+  }
+  UI.renderAll();
+}
+
+let snapshotMenu = null;
+
+function closeSnapshotMenu() {
+  snapshotMenu?.remove();
+  snapshotMenu = null;
+}
+
+function openSnapshotMenu(event) {
+  const chart = Charts._instances.monthlyEvolution;
+  if (!chart) return;
+  const [point] = chart.getElementsAtEventForMode(event, "index", { intersect: false }, true);
+  const snapshot = point && STATE.history[point.index];
+  if (!snapshot) return;
+  event.preventDefault();
+  closeSnapshotMenu();
+
+  const menu = document.createElement("div");
+  menu.className = "context-menu";
+  menu.innerHTML = `
+    <p><strong>${Utils.formatTimestamp(snapshot.timestamp)}</strong>
+    <span>${Utils.formatNumber(snapshot.totalDownloads)} downloads</span></p>
+    <button type="button">Delete snapshot</button>`;
+  document.body.appendChild(menu);
+  menu.style.left = `${Math.min(event.clientX, window.innerWidth - menu.offsetWidth - 8)}px`;
+  menu.style.top = `${Math.min(event.clientY, window.innerHeight - menu.offsetHeight - 8)}px`;
+  snapshotMenu = menu;
+
+  const button = menu.querySelector("button");
+  button.focus();
+  button.addEventListener("click", async () => {
+    if (!button.dataset.armed) {
+      button.dataset.armed = "true";
+      button.textContent = "Confirm delete";
+      return;
+    }
+    button.disabled = true;
+    try {
+      await deleteSnapshot(snapshot.timestamp);
+      closeSnapshotMenu();
+    } catch (error) {
+      button.textContent = "Could not delete. Restart the server.";
+    }
+  });
+}
 
 async function showProvisionalData() {
   const history = await Api.loadHistory();
@@ -105,7 +187,20 @@ function bindEvents() {
     const next = current === "dark" ? "light" : "dark";
     STATE.theme = next;
     UI.applyTheme(next);
+    UI.renderSummary();
+    UI.renderPlatformCards();
+    UI.renderCharts();
   });
+
+  document.getElementById("chartMonthlyEvolution").addEventListener("contextmenu", openSnapshotMenu);
+  document.addEventListener("pointerdown", (e) => {
+    if (snapshotMenu && !snapshotMenu.contains(e.target)) closeSnapshotMenu();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeSnapshotMenu();
+  });
+  window.addEventListener("resize", closeSnapshotMenu);
+  window.addEventListener("scroll", closeSnapshotMenu, true);
 
   UI.els.refreshBtn.addEventListener("click", refresh);
 

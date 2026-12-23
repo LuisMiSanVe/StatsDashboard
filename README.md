@@ -35,10 +35,10 @@ You can also use the `.bat` and `Powershell` scripts on the [Releases](https://g
 > [!NOTE]
 > The Powershell script ables having the server open in the background without an open terminal.
 
-Then enter [localhost:8080](http://localhost:8080/) in your prefered browser to visit the page.
+Then enter [localhost:8081](http://localhost:8081/) in your prefered browser to visit the page.
 
 > [!IMPORTANT]
-> The server hosts the website on the port `8080` by default, if you have another service using that port, change it on the script.
+> The server hosts the website on the port `8081` by default, if you have another service using that port, change it on the script.
 
 ## 🎨 Customization Options
 Once on the website, you can go to `⚙️ Settings` to show/hide and link the platforms you use.

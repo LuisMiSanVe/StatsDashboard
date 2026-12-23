@@ -1,7 +1,7 @@
 /* Settings screen style */
 
 .settings-panel {
-  max-width: 640px;
+  max-width: 680px;
 }
 
 .settings-form {
@@ -27,7 +27,7 @@
 }
 
 .settings-section h4 {
-  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-family: inherit;
   font-size: 0.9rem;
   font-weight: 600;
   margin: 0;
@@ -61,7 +61,7 @@
 
 .form-group textarea {
   resize: vertical;
-  font-family: "JetBrains Mono", "Space Mono", monospace;
+  font-family: monospace;
   font-size: 0.85rem;
   line-height: 1.5;
 }
@@ -79,7 +79,7 @@
 }
 
 .form-group code {
-  font-family: "JetBrains Mono", "Space Mono", monospace;
+  font-family: monospace;
   font-size: 0.8rem;
   background: var(--card);
   border-radius: 4px;
@@ -131,3 +131,5 @@
 #settingsStatus {
   font-size: 0.85rem;
 }
+.settings-section h2 { font-size: 1.1rem; }
+.settings-section h4 { font-size: 1rem; }

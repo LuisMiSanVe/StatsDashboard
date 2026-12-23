@@ -181,6 +181,12 @@ const Api = {
     }
   },
 
+  async deleteSnapshot(timestamp) {
+    const res = await fetch(`/api/history?timestamp=${encodeURIComponent(timestamp)}`, { method: 'DELETE' });
+    if (!res.ok) throw new Error(`History delete error: ${res.status}`);
+    return res.json();
+  },
+
   async loadLastSnapshot() {
     const history = await this.loadHistory();
     return history.length ? history[history.length - 1] : null;

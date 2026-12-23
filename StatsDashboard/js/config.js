@@ -19,7 +19,9 @@ const CONFIG = {
     github: {
       id: "github",
       label: "GitHub",
-      color: "#f8fafc",
+      get color() {
+        return getComputedStyle(document.documentElement).getPropertyValue("--github").trim() || "#cbd5e1";
+      },
       icon: "github",
       unit: "clones/releases downloads",
     },

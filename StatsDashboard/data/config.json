@@ -1,0 +1,28 @@
+{
+  "github": {
+    "enabled": true,
+    "token": "",
+    "owners": [
+      "LuisMiSanVe"
+    ]
+  },
+  "nuget": {
+    "enabled": true,
+    "packages": [
+      "LangToSQL",
+      "GeminiPostSQL"
+    ]
+  },
+  "huggingface": {
+    "enabled": false,
+    "models": []
+  },
+  "itch": {
+    "enabled": false,
+    "apiKey": ""
+  },
+  "vsmarketplace": {
+    "enabled": false,
+    "extensions": []
+  }
+}

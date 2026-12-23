@@ -35,10 +35,10 @@ Tambien puedes usar los scripts `.bat` y de `Powershell` en los [Lanzamientos](h
 > [!NOTE]
 > El script the Powershell permite tener el servidor abierto en segundo plano sin tener una terminal abierta.
 
-Entra a [localhost:8080](http://localhost:8080/) en tu navegador web preferido para visitar la página.
+Entra a [localhost:8081](http://localhost:8081/) en tu navegador web preferido para visitar la página.
 
 > [!IMPORTANT]
-> El servidor publica la página en el puerto `8080` por defecto, si tienes algun otro servicio usando ese puerto, cambialo desde el script.
+> El servidor publica la página en el puerto `8081` por defecto, si tienes algun otro servicio usando ese puerto, cambialo desde el script.
 
 ## 🎨 Opciones de Personalización
 Dentro de la página, puedes ir a `⚙️ Configuración` para activar/desactivar y conectar las plataformas que uses.

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>StatsDashboard</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
 <link rel="icon" type="image/svg+xml" href="https://unpkg.com/lucide-static@latest/icons/chart-column.svg">
 
@@ -31,17 +31,17 @@
       <button id="refreshBtn" class="icon-btn" title="Update now">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v6h-6"/></svg>
       </button>
-      <button id="themeToggle" class="icon-btn" title="Change theme">🌙</button>
+      <button id="themeToggle" class="icon-btn" title="Change theme" aria-label="Change theme"><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
     </div>
   </header>
 
   <!-- Sidebar -->
   <nav class="sidebar">
-  <button class="nav-item active" data-view="dashboard"><span class="emoji">🏠</span>Dashboard</button>
-  <button class="nav-item" data-view="platforms"><span class="emoji">📦</span>Platforms</button>
-  <button class="nav-item" data-view="projects"><span class="emoji">📈</span>Projects</button>
+  <button class="nav-item active" data-view="dashboard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Dashboard</button>
+  <button class="nav-item" data-view="platforms"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Platforms</button>
+  <button class="nav-item" data-view="projects"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16M8 15l4-5 3 3 5-6"/></svg>Projects</button>
   <div class="nav-spacer"></div>
-  <button class="nav-item" data-view="settings"><span class="emoji">⚙️</span>Settings</button>
+  <button class="nav-item" data-view="settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</button>
 </nav>
 
   <!-- Main -->
@@ -50,14 +50,12 @@
     <!-- Dashboard -->
     <section class="view active" data-view="dashboard">
 
-      <div>
         <div class="hero-card">
           <span class="hero-label">Total downloads</span>
           <span id="totalDownloads" class="hero-value mono">0</span>
           <span id="totalDelta" class="hero-delta">—</span>
+        <div id="summaryCards" class="hero-share"></div>
         </div>
-        <div id="summaryCards" style="grid-template-columns: 1fr 1fr; grid-column: span 2;"></div>
-      </div>
 
       <div id="platforms" style="display:flex; align-items:center; justify-content:space-between; margin-top:32px; scroll-margin-top:80px;">
         <h3 class="section-title" style="margin:0;">By platform</h3>
@@ -71,14 +69,13 @@
           <div class="chart-box"><canvas id="chartPlatformComparison"></canvas></div>
         </div>
         <div class="panel">
-          <div class="chart-panel-head"><h3>Evolution</h3></div>
+          <div class="chart-panel-head"><h3>Evolution</h3><span class="hint">Click a point to view, right-click to delete</span></div>
           <div class="chart-box"><canvas id="chartMonthlyEvolution"></canvas></div>
         </div>
       </div>
 
       <h3 id="projects" class="section-title" style="scroll-margin-top:80px;">Top projects</h3>
       <div class="panel">
-        <div class="chart-panel-head"><h3>Top projects</h3></div>
         <ol id="topProjects" class="list-reset"></ol>
       </div>
 

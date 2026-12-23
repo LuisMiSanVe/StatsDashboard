@@ -2,7 +2,7 @@ const http = require("http");
 const https = require("https");
 const fs = require("fs");
 const path = require("path");
-const { readHistory, appendSnapshot } = require("./shared/statsStore");
+const { readHistory, appendSnapshot, deleteSnapshot } = require("./shared/statsStore");
 const { readConfig, writeConfig } = require("./shared/configStore");
 const { extractCloneStats } = require("./shared/github");
 
@@ -278,6 +278,17 @@ function handleHistory(req, res) {
   if (req.method === "GET") {
     const history = readHistory(HISTORY_FILE);
     sendJson(res, 200, history);
+    return;
+  }
+
+  if (req.method === "DELETE") {
+    const timestamp = Number(new URL(req.url, "http://localhost").searchParams.get("timestamp"));
+    if (!timestamp) return sendJson(res, 400, { error: "Missing timestamp" });
+    try {
+      sendJson(res, 200, deleteSnapshot(HISTORY_FILE, timestamp));
+    } catch (error) {
+      sendJson(res, 500, { error: error.message });
+    }
     return;
   }
 

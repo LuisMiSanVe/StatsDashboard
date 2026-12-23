@@ -117,11 +117,11 @@ const Charts = {
         datasets: [
           {
             data,
-            borderColor: "#3b82f6",
-            backgroundColor: "#3b82f633",
+            borderColor: "#4c8dff",
+            backgroundColor: "#4c8dff22",
             borderWidth: 2.5,
             pointRadius: 3,
-            pointBackgroundColor: "#3b82f6",
+            pointBackgroundColor: "#4c8dff",
             tension: 0.3,
             fill: true,
           },

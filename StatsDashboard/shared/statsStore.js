@@ -47,7 +47,17 @@ function appendSnapshot(filePath, snapshot, maxItems = 60) {
   return history;
 }
 
+function deleteSnapshot(filePath, timestamp) {
+  const history = readHistory(filePath);
+  const remaining = history.filter((entry) => entry.timestamp !== timestamp);
+  if (remaining.length !== history.length) {
+    fs.writeFileSync(filePath, JSON.stringify(remaining, null, 2));
+  }
+  return remaining;
+}
+
 module.exports = {
+  deleteSnapshot,
   readHistory,
   appendSnapshot,
 };

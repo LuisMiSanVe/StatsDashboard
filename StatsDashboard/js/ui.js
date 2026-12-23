@@ -75,9 +75,21 @@ const UI = {
   Utils.animateCount(this.els.totalDownloads, total);
   this.els.totalDelta.textContent = hasHistory
     ? `${Utils.formatDelta(weeklyDelta)}`
-    : 'Sin historial aún';
+    : 'No history yet';
+  if (hasHistory) this.els.totalDelta.textContent;
+  this.els.totalDelta.className = `hero-delta ${Utils.trendClass(hasHistory ? weeklyDelta : 0)}`;
 
-  this.els.summaryCards.innerHTML = '';
+  const shares = Object.entries(STATE.platforms)
+    .filter(([id, p]) => CONFIG.platforms[id] && !p.error && p.total > 0)
+    .sort((a, b) => b[1].total - a[1].total);
+  this.els.summaryCards.innerHTML = shares.length
+    ? `<div class="share-bar">${shares
+        .map(([id, p]) => `<span style="flex-grow:${p.total};background:${CONFIG.platforms[id].color}"></span>`)
+        .join('')}</div>
+      <ul class="share-legend">${shares
+        .map(([id, p]) => `<li style="--accent:${CONFIG.platforms[id].color}">${CONFIG.platforms[id].label} <strong>${Utils.formatNumber(p.total)}</strong></li>`)
+        .join('')}</ul>`
+    : '';
 },
 
 renderSettings(remoteConfig) {
@@ -100,6 +112,13 @@ renderSettings(remoteConfig) {
   this.els.settingsVsmarketplacePairs.value = (remoteConfig.vsmarketplace?.extensions || [])
     .map((s) => `${s.publisher}/${s.extension}`)
     .join(", ");
+},
+
+seriesFor(id) {
+  return (STATE.history || [])
+    .filter((entry) => !STATE.isProvisional || entry.timestamp <= STATE.lastFullSync)
+    .map((entry) => entry.platforms?.[id])
+    .filter((value) => value != null);
 },
 
 renderPlatformCards() {
@@ -130,7 +149,7 @@ renderPlatformCards() {
               </div>
               <div class="github-platform-section">
                 <span class="github-platform-label">Clones of the last 14 days:</span>
-                 <label class="github-toggle${STATE.isProvisional ? ' is-disabled' : ''}" title="${STATE.isProvisional ? 'Ables when synchronization ends' : ''}">
+                 <label class="github-toggle${STATE.isProvisional ? ' is-disabled' : ''}" title="${STATE.isProvisional ? 'Available when synchronization ends' : ''}">
                    <input type="checkbox" ${STATE.github?.includeCloneTrafficInTotal === true ? 'checked' : ''} ${STATE.isProvisional ? 'disabled' : ''} data-action="toggle-github-total" />
                  <span>Include in the total</span>
                  </label>
@@ -148,9 +167,9 @@ renderPlatformCards() {
                 ? 'Cannot connect'
                 : `${Utils.formatTrend(p.trendPct || 0)} · ${Utils.formatDelta(p.today || 0)}`}
             </div>
-            <div class="sparkline-wrap">
-              <canvas data-chart-key="spark-${id}"></canvas>
-            </div>`}
+            ${this.seriesFor(id).length > 1
+              ? `<div class="sparkline-wrap"><canvas data-chart-key="spark-${id}"></canvas></div>`
+              : ''}`}
 
         <div class="platform-card-foot">
           ${p.error
@@ -169,8 +188,8 @@ renderPlatformCards() {
     const p = STATE.platforms[id];
     const meta = CONFIG.platforms[id];
 
-    if (p.series?.length) {
-      Charts.renderSparkline(canvas, p.series, meta.color);
+    if (canvas) {
+      Charts.renderSparkline(canvas, this.seriesFor(id), meta.color);
     }
 
     const checkbox = card.querySelector('[data-action="toggle-github-total"]');
@@ -241,9 +260,15 @@ renderPlatformCards() {
         const projectName = p.url
           ? `<a href="${Utils.escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${Utils.escapeHtml(displayName)}</a>`
           : Utils.escapeHtml(displayName);
+        const platformId = String(p.id).split('-')[0];
+        const meta = CONFIG.platforms[platformId];
+        const icon = meta
+          ? `<span class="platform-icon" style="--accent:${meta.color}" role="img" aria-label="${meta.label}" title="${meta.label}">${this.svgIcon(meta.icon, 18)}</span>`
+          : '<span></span>';
         return `
         <li class="ranked-row">
           <span class="ranked-index mono">${i + 1}</span>
+          ${icon}
           <div class="ranked-body">
             <span class="ranked-name">${projectName}</span>
             <span class="ranked-meta text-secondary">${breakdown || 'No downloads recorded'}</span>
@@ -296,7 +321,7 @@ renderPlatformCards() {
       </div>
       <div class="detail-stats">
         <div>
-          <span class="stat-label">Total donwloads</span>
+          <span class="stat-label">Total downloads</span>
           <span class="stat-value mono">${Utils.formatNumber(p.total)}</span>
         </div>
         <div>
@@ -344,9 +369,6 @@ renderPlatformCards() {
         : theme;
     document.documentElement.setAttribute("data-theme", resolved);
     localStorage.setItem("sd_theme", theme);
-    if (this.els.themeToggle) {
-      this.els.themeToggle.textContent = resolved === "dark" ? "🌙" : "☀️";
-    }
     if (this.els.themeSelect) this.els.themeSelect.value = theme;
   },
 

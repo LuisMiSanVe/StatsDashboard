@@ -1,21 +1,12 @@
-/* Chart Box */
-
-.chart-box {
-  height: 260px;
-  position: relative;
-}
-
-.chart-box.tall {
-  height: 320px;
-}
-
-.chart-panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
-}
-
-.chart-panel-head h3 {
-  font-size: 1rem;
-}
+/* Charts */
+.chart-box { height: 270px; position: relative; }
+.chart-box.tall { height: 320px; }
+.chart-panel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 16px; }
+.chart-panel-head h3 { font-size: 1rem; }
+.hint { font-size: .78rem; color: var(--text-secondary); }
+/* Snapshot context menu */
+.context-menu { position: fixed; z-index: 50; min-width: 200px; padding: 6px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 16px 36px -10px rgb(0 0 0 / .45); }
+.context-menu p { display: flex; flex-direction: column; padding: 6px 10px 8px; margin-bottom: 4px; border-bottom: 1px solid var(--border); font-size: .83rem; }
+.context-menu p span { color: var(--text-secondary); }
+.context-menu button { width: 100%; padding: 8px 10px; text-align: left; border: 0; border-radius: 6px; background: transparent; color: var(--red); font-weight: 600; }
+.context-menu button:hover, .context-menu button[data-armed] { background: color-mix(in srgb, var(--red) 14%, transparent); }
